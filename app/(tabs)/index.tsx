@@ -1,74 +1,107 @@
-import { Image, StyleSheet, Platform } from 'react-native';
-
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+import React, { useState } from 'react';
+import { View, TextInput, Button, FlatList, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
 export default function HomeScreen() {
+  const [text, setText] = useState('');
+  const [items, setItems] = useState<string[]>([]);
+  const [completedItems, setCompletedItems] = useState<string[]>([]);
+  const [isRemoveOnClick, setIsRemoveOnClick] = useState(false);
+
+  const addItemToList = () => {
+    if (text.trim()) {
+      setItems([...items, text]);
+      setText(''); // Clear the text area
+    }
+  };
+
+  const handleItemPress = (item: string) => {
+    if (isRemoveOnClick) {
+      setItems(items.filter((i) => i !== item));
+      setCompletedItems([...completedItems, item]);
+    }
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <View style={styles.container}>
+      <TextInput
+        style={styles.textArea}
+        placeholder="Enter text here"
+        value={text}
+        onChangeText={setText}
+      />
+      <Button title="Add to List" onPress={addItemToList} />
+      <View style={styles.checkboxContainer}>
+        <TouchableOpacity
+          style={[styles.checkbox, isRemoveOnClick && styles.checked]}
+          onPress={() => setIsRemoveOnClick(!isRemoveOnClick)}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12'
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          Tap the Explore tab to learn more about what's included in this starter app.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          When you're ready, run{' '}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <Text>Enable Remove on Click</Text>
+      </View>
+      <Text style={styles.sectionTitle}>To-Do List</Text>
+      <FlatList
+        data={items}
+        keyExtractor={(_, index) => index.toString()}
+        renderItem={({ item }) => (
+          <TouchableOpacity onPress={() => handleItemPress(item)}>
+            <Text style={styles.listItem}>{item}</Text>
+          </TouchableOpacity>
+        )}
+      />
+      <Text style={styles.sectionTitle}>Completed Tasks</Text>
+      <FlatList
+        data={completedItems}
+        keyExtractor={(_, index) => index.toString()}
+        renderItem={({ item }) => <Text style={styles.completedItem}>{item}</Text>}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: '#fff',
+  },
+  textArea: {
+    marginTop: 80,
+    height: 80,
+    borderColor: '#ccc',
+    borderWidth: 1,
+    marginBottom: 8,
+    paddingHorizontal: 8,
+    borderRadius: 4,
+  },
+  checkboxContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    marginVertical: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderWidth: 1,
+    borderColor: '#000',
+    marginRight: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  checked: {
+    backgroundColor: '#000',
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginTop: 16,
+  },
+  listItem: {
+    padding: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ddd',
+  },
+  completedItem: {
+    padding: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ddd',
+    textDecorationLine: 'line-through',
+    color: 'gray',
   },
 });
